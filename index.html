@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Scan & Go — SmartMart</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="splash-screen" class="screen active">
+    <div class="splash-bg"></div>
+    <div class="splash-content">
+      <div class="splash-logo">
+        <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="16" height="16" rx="3" stroke="#3b82f6" stroke-width="2.5" />
+          <rect x="30" y="6" width="16" height="16" rx="3" stroke="#3b82f6" stroke-width="2.5" />
+          <rect x="6" y="30" width="16" height="16" rx="3" stroke="#3b82f6" stroke-width="2.5" />
+          <path d="M32 32h8M32 38h8M38 32v8" stroke="#A99BEF" stroke-width="2.5" stroke-linecap="round" />
+          <rect x="10" y="10" width="8" height="8" rx="1" fill="#6D5BD0" opacity="0.5" />
+          <rect x="34" y="10" width="8" height="8" rx="1" fill="#6D5BD0" opacity="0.5" />
+          <rect x="10" y="34" width="8" height="8" rx="1" fill="#6D5BD0" opacity="0.5" />
+        </svg>
+      </div>
+      <div class="splash-wordmark">
+        <h1>Smart<span>Mart</span></h1>
+        <p>Scan &amp; Go · Powered by AI</p>
+      </div>
+      <div class="splash-loader">
+        <div class="splash-loader-bar" id="splash-bar"></div>
+      </div>
+      <div class="splash-hint">Initializing systems…</div>
+    </div>
+  </div>
+  <div id="auth-screen" class="screen slide-up">
+    <div class="auth-bg"></div>
+    <div class="auth-grid"></div>
+    <div class="auth-container">
+      <div class="auth-header">
+        <div class="auth-logo-small">
+          <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="6" width="16" height="16" rx="3" stroke="#3b82f6" stroke-width="2.5" />
+            <rect x="30" y="6" width="16" height="16" rx="3" stroke="#3b82f6" stroke-width="2.5" />
+            <rect x="6" y="30" width="16" height="16" rx="3" stroke="#3b82f6" stroke-width="2.5" />
+            <path d="M32 32h8M32 38h8M38 32v8" stroke="#A99BEF" stroke-width="2.5" stroke-linecap="round" />
+            <rect x="10" y="10" width="8" height="8" rx="1" fill="#6D5BD0" opacity="0.5" />
+            <rect x="34" y="10" width="8" height="8" rx="1" fill="#6D5BD0" opacity="0.5" />
+            <rect x="10" y="34" width="8" height="8" rx="1" fill="#6D5BD0" opacity="0.5" />
+          </svg>
+        </div>
+        <h2>Welcome back</h2>
+        <p>Sign in to your SmartMart account</p>
+      </div>
+      <div class="role-selector">
+        <button class="role-btn active" onclick="setRole('customer')" id="role-btn-customer">
+          <div class="role-icon" style="background:rgba(109,91,208,0.12);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6D5BD0" stroke-width="2"
+              stroke-linecap="round">
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+          </div>
+          <div class="role-label">Customer</div>
+          <div class="role-sub">Shop &amp; scan items</div>
+        </button>
+        <button class="role-btn" onclick="setRole('staff')" id="role-btn-staff">
+          <div class="role-icon" style="background:rgba(109,91,208,0.08);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6D5BD0" stroke-width="2"
+              stroke-linecap="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </div>
+          <div class="role-label">Staff</div>
+          <div class="role-sub">Manage &amp; verify</div>
+        </button>
+      </div>
+      <div class="auth-card">
+        <div class="auth-tab-pills">
+          <button class="auth-pill active" onclick="setAuthMode('login')" id="pill-login">Sign In</button>
+          <button class="auth-pill" onclick="setAuthMode('signup')" id="pill-signup">Sign Up</button>
+        </div>
+        <div id="login-form">
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="login-email" placeholder="you@example.com">
+            <div class="field-error" id="login-error"></div>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="login-password" placeholder="••••••••">
+          </div>
+          <div class="field" id="staff-id-login-field" style="display:none;">
+            <label>Staff ID</label>
+            <div class="field-mono">
+              <input type="text" id="login-staff-id" placeholder="e.g. STAFF-001" maxlength="12">
+            </div>
+            <div class="field-hint">Required for staff access</div>
+            <div class="field-error" id="staff-login-error"></div>
+          </div>
+          <button class="btn-auth" onclick="handleLogin()" id="btn-login">Sign In</button>
+          <div class="auth-switch" id="demo-hint" style="margin-top:14px;font-size:12px;"></div>
+        </div>
+        <div id="signup-form" style="display:none;">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" id="signup-name" placeholder="Your name">
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="signup-email" placeholder="you@example.com">
+            <div class="field-error" id="signup-error"></div>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="signup-password" placeholder="Min. 6 characters">
+          </div>
+          <div class="field" id="staff-id-signup-field" style="display:none;">
+            <label>Staff ID</label>
+            <div class="field-mono">
+              <input type="text" id="signup-staff-id" placeholder="e.g. STAFF-001" maxlength="12">
+            </div>
+            <div class="field-hint">Contact your manager for your Staff ID</div>
+            <div class="field-error" id="staff-signup-error"></div>
+          </div>
+          <button class="btn-auth" onclick="handleSignup()" id="btn-signup">Create Account</button>
+        </div>
+        <div class="auth-switch">
+          <span id="auth-switch-text">Don't have an account?</span>
+          <a onclick="toggleAuthMode()" id="auth-switch-link">Sign Up</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="customer-screen" class="screen slide-up">
+    <div class="mobile-shell">
+      <div class="c-topbar">
+        <div>
+          <div class="c-brand-mark">Smart<span>Mart</span></div>
+          <div class="c-brand-sub">Scan &amp; Go</div>
+        </div>
+        <div class="c-total-badge">
+          <div class="live-pip"></div>
+          <div class="total-chip" id="total-chip">₹0.00</div>
+          <button class="btn-logout-customer" onclick="logout()" title="Logout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="c-tabs">
+        <button class="c-tab active" onclick="switchCustomerTab('scan')" id="c-tab-scan">📷 Scan</button>
+        <button class="c-tab" onclick="switchCustomerTab('gallery')" id="c-tab-gallery">🛍️ Browse</button>
+        <button class="c-tab" onclick="switchCustomerTab('history')" id="c-tab-history">📜 History</button>
+      </div>
+      <div id="c-view-scan" class="c-view active">
+        <div class="scanner-area">
+          <div class="scanner-viewport" id="scanner-viewport">
+            <div class="scanner-overlay-idle" id="scanner-idle-overlay">
+              <div
+                style="position:absolute;inset:0;background:linear-gradient(160deg,#060810 0%,#0e1420 60%,#07101a 100%);">
+              </div>
+              <div class="scan-line-anim"></div>
+              <div class="corner-frame"><i></i></div>
+              <div class="scanner-hint-box" style="position:relative;z-index:1;">
+                <strong>Camera Ready</strong>
+                <p>Tap "Start Scanning" to open camera</p>
+              </div>
+            </div>
+            <div id="qr-reader"></div>
+            <div class="corner-frame" id="active-corners"
+              style="display:none;position:absolute;inset:0;pointer-events:none;z-index:5;"><i></i></div>
+            <div id="active-scan-line" class="scan-line-anim" style="display:none;z-index:5;"></div>
+          </div>
+        </div>
+        <div class="scan-controls">
+          <button class="btn-scan" onclick="startScan()" id="btn-start-scan">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round">
+              <rect x="3" y="3" width="5" height="5" rx="1" />
+              <rect x="16" y="3" width="5" height="5" rx="1" />
+              <rect x="3" y="16" width="5" height="5" rx="1" />
+              <path d="M16 16h5M16 19h5M19 16v5" />
+              <path d="M9 3h6M12 3v6M9 12h3v3H9zM3 9v6M9 21v-3" />
+            </svg>
+            Start Scanning
+          </button>
+          <button class="btn-stop" onclick="stopScan()" id="btn-stop-scan">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <rect x="6" y="6" width="12" height="12" rx="2" />
+            </svg>
+            Stop
+          </button>
+        </div>
+        <div class="manual-entry-section">
+          <div
+            style="font-size:12px; font-weight:700; color:var(--slate); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px;">
+            Manual Entry / Quick Add
+          </div>
+          <div class="manual-entry-field">
+            <input type="text" id="manual-input" placeholder="Enter Product Name or ID..." list="product-suggestions">
+            <datalist id="product-suggestions"></datalist>
+            <button class="btn-add-manual" onclick="handleManualAdd()">Add</button>
+            <button class="btn-add-manual secondary" onclick="showManualQR()">Show QR</button>
+          </div>
+          <div class="demo-shelf" id="demo-shelf">
+          </div>
+        </div>
+        <div class="cart-sheet">
+          <div class="sheet-drag-handle"></div>
+          <div class="cart-sheet-header">
+            <div>
+              <h3 style="color:var(--text);">Your Cart</h3>
+              <span id="item-count">0 items scanned</span>
+            </div>
+            <div class="session-chip" id="session-chip">Session #0000</div>
+          </div>
+          <div class="cart-items-scroll" id="cart-items">
+            <div class="cart-empty" id="cart-empty">
+              <div class="cart-empty-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                  style="color: var(--slate-2);">
+                  <circle cx="8" cy="21" r="1" />
+                  <circle cx="19" cy="21" r="1" />
+                  <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                </svg></div>
+              Scan an item to get started
+            </div>
+          </div>
+          <div class="cart-checkout-bar" id="cart-checkout-bar">
+            <div class="cart-order-total">
+              <span>Order Total</span>
+              <span id="cart-total-display">₹0.00</span>
+            </div>
+            <button class="btn-checkout" onclick="showCheckoutModal()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Proceed to Pay
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="c-view-gallery" class="c-view">
+        <div class="gallery-grid" id="customer-gallery-grid">
+        </div>
+      </div>
+      <div id="c-view-history" class="c-view">
+        <div id="customer-history-list" style="padding: 16px;">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="checkout-modal">
+    <div class="modal-sheet">
+      <div class="modal-title">Checkout</div>
+      <div class="modal-sub">Choose your payment method</div>
+      <div class="pay-options">
+        <div class="pay-opt active" onclick="selectPayMethod('upi')" id="pay-upi">
+          <div class="pay-opt-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+              <path d="M12 18h.01" />
+            </svg></div>
+          <div class="pay-opt-label">UPI / QR</div>
+          <div class="pay-opt-sub">Instant payment</div>
+        </div>
+        <div class="pay-opt" onclick="selectPayMethod('cash')" id="pay-cash">
+          <div class="pay-opt-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="12" x="2" y="6" rx="2" ry="2" />
+              <circle cx="12" cy="12" r="2" />
+            </svg></div>
+          <div class="pay-opt-label">Cash Counter</div>
+          <div class="pay-opt-sub">Pay at billing</div>
+        </div>
+      </div>
+      <div class="upi-qr-area" id="upi-area">
+        <div id="modal-qr"></div>
+        <div style="font-size:12px;color:var(--slate);margin-bottom:4px;">Scan to pay via UPI</div>
+        <div class="upi-id">smartmart@upi</div>
+      </div>
+      <div class="modal-total-row">
+        <span>Amount to Pay</span>
+        <span id="modal-total-amount">₹0.00</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-back" onclick="closeCheckoutModal()" id="btn-cancel-payment">Cancel</button>
+        <button class="btn-modal-confirm" onclick="confirmPayment()" id="btn-confirm-payment">Confirm Payment</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="product-overview-modal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:center; margin-bottom:16px;">
+        <img src="" id="po-image" style="width: 120px; height: 120px; border-radius: 16px; object-fit: cover;">
+      </div>
+      <div class="modal-title" id="po-name" style="text-align:center;">Product Name</div>
+      <div class="modal-sub" id="po-id" style="text-align:center; margin-bottom:16px;">ID</div>
+      <div class="modal-total-row" style="margin-bottom: 24px;">
+        <span>Unit Price</span>
+        <span id="po-price">₹0.00</span>
+      </div>
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; background:var(--coal-4); padding:16px; border-radius:var(--radius-sm); border:1px solid var(--border); margin-bottom:24px;">
+        <span style="font-size:14px; font-weight:600; color:var(--text);">Quantity</span>
+        <div class="c-item-controls">
+          <button class="qty-ctrl minus" onclick="changePOQty(-1)">−</button>
+          <span class="qty-label" id="po-qty">1</span>
+          <button class="qty-ctrl plus" onclick="changePOQty(1)">+</button>
+        </div>
+      </div>
+      <div class="modal-total-row">
+        <span>Item Total</span>
+        <span id="po-total" style="color:var(--electric);">₹0.00</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-back" onclick="closeProductOverview()">Cancel</button>
+        <button class="btn-modal-confirm" onclick="confirmProductOverview()">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="qr-preview-modal">
+    <div class="modal-sheet" style="text-align: center;">
+      <div class="modal-title" id="qr-preview-title">Product QR</div>
+      <div class="modal-sub" id="qr-preview-sub">Scan this with the SmartMart camera</div>
+      <div class="upi-qr-area" style="background: white;">
+        <div id="test-qr-display" style="display: flex; justify-content: center;"></div>
+        <div class="upi-id" id="qr-preview-id" style="margin-top: 15px;">P001</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-back" style="flex: 1;" onclick="closeQRPreview()">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="invoice-screen" class="screen slide-up">
+    <div class="invoice-card" id="printable-invoice">
+      <div style="text-align:center; border-bottom: 2px solid #2B2B2B; padding-bottom: 14px; margin-bottom: 14px;">
+        <div
+          style="font-family:'Syne',sans-serif; font-size:22px; font-weight:800; letter-spacing:-0.5px; color:#2B2B2B;">
+          SmartMart</div>
+        <div style="font-size:10px; letter-spacing:2px; font-weight:600; color:#6B6B6B; margin-top:2px;">AVENUE RETAIL
+          LTD</div>
+        <div style="font-size:9px; color:#6B6B6B; margin-top:8px; line-height:1.6;">
+          CIN: L51900MH2000PLC000001 &nbsp;|&nbsp; GSTIN: 27AACCA0001A1ZW<br>
+          Near City Mall, Main Road, Gujarat – 395001<br>
+          Phone: 1800-200-SMART
+        </div>
+      </div>
+      <div style="border-bottom:1px dashed #6B6B6B; padding-bottom:10px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; font-size:10px; color:#2B2B2B; margin-bottom:3px;">
+          <span>Bill No: <strong id="receipt-bill-no">SM-000000</strong></span>
+          <span id="receipt-date-time" style="font-size:9px;"></span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:10px; color:#6B6B6B;">
+          <span>Cashier: Self-Checkout</span>
+          <span>Session: <span id="receipt-session"></span></span>
+        </div>
+        <div style="font-size:10px; color:#6B6B6B; margin-top:3px;">Customer: <span id="receipt-customer"></span></div>
+      </div>
+      <div
+        style="text-align:center; font-size:13px; font-weight:800; letter-spacing:2px; color:#2B2B2B; margin-bottom:10px; text-decoration:underline;">
+        TAX INVOICE</div>
+      <div style="border-bottom:1px dashed #6B6B6B; margin-bottom:8px; padding-bottom:8px;">
+        <div
+          style="display:grid; grid-template-columns:1fr 30px 55px 55px; gap:2px; font-size:9px; font-weight:800; color:#6B6B6B; padding-bottom:4px; border-bottom:1px solid #DDD; margin-bottom:4px;">
+          <span>Particulars</span><span style="text-align:center;">Qty</span><span
+            style="text-align:right;">Rate</span><span style="text-align:right;">Value</span>
+        </div>
+        <div id="receipt-items-table"></div>
+      </div>
+      <div style="font-size:10px; color:#2B2B2B; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+          <span>Items: <strong id="receipt-item-count"></strong></span>
+          <span>Qty: <strong id="receipt-qty-total"></strong></span>
+        </div>
+        <div
+          style="display:flex; justify-content:space-between; border-top:2px solid #2B2B2B; padding-top:6px; margin-top:4px; font-size:14px; font-weight:800;">
+          <span>TOTAL</span>
+          <span>₹<span id="receipt-grand-total"></span></span>
+        </div>
+      </div>
+      <div style="border:1px solid #DDD; border-radius:4px; padding:8px; margin-bottom:10px; font-size:9px;">
+        <div style="font-weight:800; color:#2B2B2B; margin-bottom:6px; text-align:center; letter-spacing:1px;">GST
+          BREAKUP DETAILS</div>
+        <div
+          style="display:grid; grid-template-columns:20px 1fr 40px 40px 60px; gap:2px; color:#6B6B6B; font-weight:700; border-bottom:1px solid #DDD; padding-bottom:3px; margin-bottom:3px;">
+          <span>#</span><span>Taxable Amt</span><span style="text-align:right;">CGST</span><span
+            style="text-align:right;">SGST</span><span style="text-align:right;">Total</span>
+        </div>
+        <div id="receipt-gst-table"></div>
+        <div
+          style="display:grid; grid-template-columns:20px 1fr 40px 40px 60px; gap:2px; font-weight:800; color:#2B2B2B; border-top:1px solid #DDD; padding-top:3px; margin-top:3px;">
+          <span>T:</span><span id="gst-taxable-total"></span><span id="gst-cgst-total"
+            style="text-align:right;"></span><span id="gst-sgst-total" style="text-align:right;"></span><span
+            id="gst-grand" style="text-align:right;"></span>
+        </div>
+      </div>
+      <div style="text-align:center; margin-bottom:10px;">
+        <div style="font-size:9px; color:#6B6B6B; margin-bottom:4px;">Amount Received From Customer</div>
+        <div id="receipt-pay-method" style="font-size:11px; font-weight:800; color:#2B2B2B; margin-bottom:4px;"></div>
+        <div id="receipt-pay-amount" style="font-size:13px; font-weight:800; color:#6D5BD0;"></div>
+      </div>
+      <div
+        style="border-top: 2px solid #2B2B2B; border-bottom: 2px solid #2B2B2B; padding: 10px 0; margin:10px 0; text-align:center;">
+        <div id="exit-qr" style="display:inline-block;"></div>
+        <div id="receipt-session-barcode" style="font-size:9px; letter-spacing:3px; color:#6B6B6B; margin-top:4px;">
+        </div>
+      </div>
+      <div
+        style="text-align:center; font-family:'Plus Jakarta Sans',sans-serif; font-size:9px; color:#6B6B6B; line-height:1.8;">
+        <div style="font-size:11px; font-weight:700; color:#6D5BD0; margin-bottom:4px;">** Thank you for shopping at
+          SmartMart! **</div>
+        This is a computer generated invoice.<br>
+        No signature required. Valid for exit verification.
+      </div>
+      <div id="pay-status-badge" style="text-align:center; margin-top:12px;"></div>
+    </div>
+    <div class="invoice-actions" style="margin-top:16px; padding: 0 20px 30px;">
+      <button class="btn-invoice-back" onclick="goToCustomerHistory()">← History</button>
+      <button class="btn-show-exit" onclick="window.print()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" style="margin-right:6px;vertical-align:middle;">
+          <polyline points="6 9 6 2 18 2 18 9" />
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+          <rect x="6" y="14" width="12" height="8" />
+        </svg>
+        Print / Save PDF
+      </button>
+    </div>
+  </div>
+  <div id="staff-screen" class="screen slide-up">
+    <div class="staff-layout">
+      <div class="s-topbar">
+        <div class="s-brand">
+          <div class="s-brand-logo" style="display:flex;align-items:center;justify-content:center;"><svg width="24"
+              height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg></div>
+          <div class="s-brand-text">
+            <h1>Staff Dashboard</h1>
+            <p id="staff-user-info">SmartMart Operations</p>
+          </div>
+        </div>
+        <div class="s-topbar-right">
+          <div class="s-clock" id="staff-clock">--:--:--</div>
+          <button class="btn-logout-staff" onclick="logout()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round">
+              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            Logout
+          </button>
+        </div>
+      </div>
+      <div class="s-nav">
+        <button class="s-nav-tab active" onclick="switchStaffTab('overview')" id="s-tab-overview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;">
+            <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+            <line x1="3" y1="9" x2="21" y2="9" />
+            <line x1="9" y1="21" x2="9" y2="9" />
+          </svg> Overview
+        </button>
+        <button class="s-nav-tab" onclick="switchStaffTab('cashier')" id="s-tab-cashier">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;">
+            <rect width="20" height="14" x="2" y="5" rx="2" ry="2" />
+            <line x1="2" y1="10" x2="22" y2="10" />
+          </svg> Cashier
+        </button>
+        <button class="s-nav-tab" onclick="switchStaffTab('security')" id="s-tab-security">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg> Security
+        </button>
+      </div>
+      <div class="s-body">
+        <div class="s-panel active" id="s-panel-overview">
+          <div class="stat-row">
+            <div class="stat-card">
+              <div class="stat-icon" style="background:rgba(109,91,208,0.12); color: #6D5BD0;"><svg width="24"
+                  height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect width="20" height="14" x="2" y="5" rx="2" ry="2" />
+                  <line x1="2" y1="10" x2="22" y2="10" />
+                </svg></div>
+              <div>
+                <div class="stat-num" id="stat-sessions">24</div>
+                <div class="stat-label">Sessions Today</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon" style="background:rgba(16,185,129,0.12); color: #10b981;"><svg width="24"
+                  height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg></div>
+              <div>
+                <div class="stat-num" id="stat-cleared">19</div>
+                <div class="stat-label">Cleared</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon" style="background:rgba(245,158,11,0.12); color: #f59e0b;"><svg width="24"
+                  height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg></div>
+              <div>
+                <div class="stat-num" id="stat-pending">5</div>
+                <div class="stat-label">Pending Cash</div>
+              </div>
+            </div>
+          </div>
+          <div class="s-card">
+            <div class="s-card-title">Product QR Gallery</div>
+            <div class="s-card-sub">Quickly view QR codes for all store items for testing</div>
+            <div class="s-catalog-grid" id="staff-catalog-grid"></div>
+          </div>
+          <div class="dash-grid">
+            <div class="s-card">
+              <div class="s-card-title">Live Activity Feed</div>
+              <div class="s-card-sub">Recent cart sessions across all lanes</div>
+              <div id="activity-feed"></div>
+            </div>
+            <div class="s-card">
+              <div class="s-card-title">Today's Revenue</div>
+              <div class="s-card-sub">Breakdown by payment method</div>
+              <div style="display:flex;flex-direction:column;gap:12px;margin-top:4px;">
+                <div
+                  style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--coal-4);border-radius:10px;border:1px solid var(--border);">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="font-size:18px; color: var(--electric);"><svg width="24" height="24" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2">
+                        <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+                        <path d="M12 18h.01" />
+                      </svg></div>
+                    <div>
+                      <div style="font-size:13px;font-weight:600;color:var(--text);">UPI Payments</div>
+                      <div style="font-size:11px;color:var(--slate);">14 transactions</div>
+                    </div>
+                  </div>
+                  <div
+                    style="font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:800;color:var(--electric-2);">
+                    ₹9,840</div>
+                </div>
+                <div
+                  style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--coal-4);border-radius:10px;border:1px solid var(--border);">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="font-size:18px; color: var(--green);"><svg width="24" height="24" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2">
+                        <rect width="20" height="12" x="2" y="6" rx="2" ry="2" />
+                        <circle cx="12" cy="12" r="2" />
+                      </svg></div>
+                    <div>
+                      <div style="font-size:13px;font-weight:600;color:var(--text);">Cash Payments</div>
+                      <div style="font-size:11px;color:var(--slate);">10 transactions</div>
+                    </div>
+                  </div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:800;color:var(--green);">
+                    ₹6,320</div>
+                </div>
+                <div
+                  style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:linear-gradient(135deg,rgba(37,99,235,0.08),rgba(6,182,212,0.06));border-radius:10px;border:1px solid rgba(37,99,235,0.2);">
+                  <div style="font-size:13px;font-weight:700;color:var(--white);">Total Revenue</div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text);">Total Revenue</div>
+                  <div
+                    style="font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:800;color:var(--electric);">
+                    ₹16,160</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-panel" id="s-panel-cashier">
+          <div class="dash-grid">
+            <div class="s-card">
+              <div class="s-card-title">Cart Lookup</div>
+              <div class="s-card-sub">Enter or scan a Cart ID to view customer's cart</div>
+              <div class="demo-pills">
+                <div style="font-size:12px;color:var(--slate-2);width:100%;margin-bottom:4px;">Quick demo:</div>
+                <span class="demo-pill" onclick="cashierDemo('CART-4821')">CART-4821</span>
+                <span class="demo-pill" onclick="cashierDemo('CART-3307')">CART-3307</span>
+                <span class="demo-pill" onclick="cashierDemo('CART-2190')">CART-2190</span>
+              </div>
+              <div class="lookup-input-wrap">
+                <span class="lookup-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg></span>
+                <input type="text" id="cashier-input" placeholder="Enter Cart ID…"
+                  oninput="this.value=this.value.toUpperCase()">
+              </div>
+              <button class="btn-lookup" onclick="cashierLookup()">Look Up Cart →</button>
+              <div class="s-cart-empty visible" id="cashier-empty">No cart loaded. Enter a Cart ID above.</div>
+              <div class="s-cart-result" id="cashier-result">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                  <div id="cashier-status-badge"></div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:800;color:var(--text);"
+                    id="cashier-total"></div>
+                </div>
+                <div id="cashier-cart-list"></div>
+                <button class="btn-action-green mt-16" onclick="completeCashPayment()">✓ Collect Cash & Clear
+                  Cart</button>
+              </div>
+            </div>
+            <div class="s-card">
+              <div class="s-card-title">Queue Status</div>
+              <div class="s-card-sub">Pending cash payment sessions</div>
+              <div id="cashier-queue"></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-panel" id="s-panel-security">
+          <div class="dash-grid">
+            <div class="s-card">
+              <div class="s-card-title">Exit Verification</div>
+              <div class="s-card-sub">Scan or enter Cart ID to do spot check</div>
+              <div class="demo-pills">
+                <div style="font-size:12px;color:var(--slate-2);width:100%;margin-bottom:4px;">Quick demo:</div>
+                <span class="demo-pill" onclick="securityDemo('CART-4821')">CART-4821</span>
+                <span class="demo-pill" onclick="securityDemo('CART-3307')">CART-3307</span>
+              </div>
+              <div class="lookup-input-wrap">
+                <span class="lookup-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg></span>
+                <input type="text" id="security-input" placeholder="Enter Cart ID…"
+                  oninput="this.value=this.value.toUpperCase()">
+              </div>
+              <button class="btn-lookup" onclick="securityLookup()">Verify Cart →</button>
+              <div class="s-cart-empty visible" id="security-empty">No cart loaded. Enter a Cart ID to verify.</div>
+              <div class="s-cart-result" id="security-result">
+                <div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:14px;">⚠️ Spot Check Items
+                </div>
+                <div id="spot-check-items"></div>
+                <div style="display:flex;gap:10px;margin-top:16px;">
+                  <button class="btn-action-green" onclick="allowExit()" style="flex:1;">✓ Allow Exit</button>
+                  <button class="btn-action-red" onclick="flagCart()" style="flex:1;">⚑ Flag Cart</button>
+                </div>
+              </div>
+            </div>
+            <div class="s-card">
+              <div class="s-card-title">Security Log</div>
+              <div class="s-card-sub">Recent verifications</div>
+              <div id="security-log"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="toaster"></div>
+  <script src="script.js"></script>
+</body>
+</html>
