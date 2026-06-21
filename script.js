@@ -27,9 +27,7 @@
     function updateDemoHint() {
       const hint = document.getElementById('demo-hint');
       if (currentRole === 'staff') {
-        hint.innerHTML = `<b style="color:var(--amber)">Demo:</b> Use Staff ID <code style="color:var(--electric-2);font-family:'IBM Plex Mono',monospace">STAFF-001</code>`;
-      } else {
-        hint.innerHTML = `<b style="color:var(--slate-2)">Demo:</b> Any email & password works to sign up`;
+        
       }
     }
     function setAuthMode(mode) {
@@ -239,22 +237,23 @@
     let cart = [];
     let sessionId = 'CART-0000';
     const PRODUCTS = [
-      { id: 'P001', name: 'Amul Butter 100g', image: 'https://images.pexels.com/photos/773253/pexels-photo-773253.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 55 },
-      { id: 'P002', name: 'Parle-G Biscuits', image: 'https://images.pexels.com/photos/890515/pexels-photo-890515.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 20 },
-      { id: 'P003', name: 'Whole Wheat Flour 5kg', image: 'https://images.pexels.com/photos/4110251/pexels-photo-4110251.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 265 },
-      { id: 'P004', name: 'Instant Noodles 4pk', image: 'https://images.pexels.com/photos/1907228/pexels-photo-1907228.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 72 },
-      { id: 'P005', name: 'Tata Salt 1kg', image: 'https://images.pexels.com/photos/6823047/pexels-photo-6823047.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 24 },
-      { id: 'P006', name: 'Orange Juice 1L', image: 'https://images.pexels.com/photos/338713/pexels-photo-338713.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 115 },
-      { id: 'P007', name: "Lay's Classic Chips", image: 'https://images.pexels.com/photos/1583884/pexels-photo-1583884.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 20 },
-      { id: 'P008', name: 'Hand Wash 250ml', image: 'https://images.pexels.com/photos/6957547/pexels-photo-6957547.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 95 },
-      { id: 'P009', name: 'Cheese Slices', image: 'https://images.pexels.com/photos/821365/pexels-photo-821365.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 99 },
-      { id: 'P010', name: 'Chocolate Bar', image: 'https://images.pexels.com/photos/65882/chocolate-dark-coffee-confiserie-65882.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 42 },
-      { id: 'P011', name: 'Coca-Cola 600ml', image: 'https://images.pexels.com/photos/50593/coca-cola-cold-drink-soft-drink-coke-50593.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 40 },
-      { id: 'P012', name: 'Dark Fantasy Cookies', image: 'https://images.pexels.com/photos/230325/pexels-photo-230325.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 35 },
-      { id: 'P013', name: 'Laundry Detergent', image: 'https://images.pexels.com/photos/4439444/pexels-photo-4439444.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 180 },
-      { id: 'P014', name: 'Fresh Apples (1kg)', image: 'https://images.pexels.com/photos/102104/pexels-photo-102104.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 150 },
-      { id: 'P015', name: 'Full Cream Milk 1L', image: 'https://images.pexels.com/photos/248412/pexels-photo-248412.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 60 },
+      { id: 'P001', name: 'Amul Butter 100g', image: 'https://rukminim1.flixcart.com/image/1536/1536/xif0q/butter/q/g/l/-original-imahjzdgdszunawp.jpeg?q=90', price: 55 },
+      { id: 'P002', name: 'Parle-G Biscuits', image: 'https://rukminim1.flixcart.com/image/1536/1536/khkvukw0/cookie-biscuit/j/9/v/800-g-original-gluco-biscuits-parle-original-imafxk72gm4bjvgd.jpeg?q=90', price: 20 },
+      { id: 'P003', name: 'Whole Wheat Flour 5kg', image: 'https://rukminim1.flixcart.com/image/1536/1536/xif0q/flour/l/0/x/-original-imahjyxykynxzfg8.jpeg?q=90', price: 265 },
+      { id: 'P004', name: 'Instant Noodles 4pk', image: 'https://rukminim1.flixcart.com/image/1536/1536/xif0q/noodle/a/k/q/-original-imahf5e2hfvqtyyf.jpeg?q=90', price: 72 },
+      { id: 'P005', name: 'Tata Salt 1kg', image: 'https://rukminim1.flixcart.com/image/1536/1536/xif0q/salt/s/p/b/-original-imah6zvy6p9uwhne.jpeg?q=90', price: 24 },
+      { id: 'P006', name: 'Orange Juice 1L', image: 'https://rukminim1.flixcart.com/image/1536/1536/xif0q/drinks-juice/0/u/q/-original-imahndx9yycqrj77.jpeg?q=90', price: 115 },
+      { id: 'P007', name: "Lay's Classic Chips", image: 'https://rukminim1.flixcart.com/image/1536/1536/xif0q/chips/8/f/d/-original-imahn3u8m2zkdhzu.jpeg?q=90', price: 20 },
+      { id: 'P008', name: 'Hand Wash 250ml', image: 'https://rukminim1.flixcart.com/image/1536/1536/xif0q/hand-wash-sanitizer/x/k/z/-original-imah2yrjfhfvhmkd.jpeg?q=90', price: 95 },
+      { id: 'P009', name: 'Cheese Slices', image: 'https://rukminim1.flixcart.com/image/1536/1536/xif0q/cheese/a/t/k/-original-imaheawu8hq3zzhh.jpeg?q=90', price: 99 },
+      { id: 'P010', name: 'Chocolate Bar', image: 'https://rukminim1.flixcart.com/image/1536/1536/xif0q/chocolate/l/u/c/-original-imah5f7qc63gjsyw.jpeg?q=90', price: 42 },
+      { id: 'P011', name: 'Coca-Cola 600ml', image: 'https://rukminim1.flixcart.com/image/1536/1536/l186t8w0/aerated-drink/p/a/q/-original-imagcuhgypwgyrgz.jpeg?q=90', price: 40 },
+      { id: 'P012', name: 'Dark Fantasy Cookies', image: 'https://rukminim1.flixcart.com/image/1536/1536/xif0q/cookie-biscuit/n/t/9/120-bourbon-1-sunfeast-dark-fantasy-original-imah8ezwucf6wr9g.jpeg?q=90', price: 35 },
+      { id: 'P013', name: 'Laundry Detergent', image: 'https://rukminim1.flixcart.com/image/1536/1536/xif0q/laundry-detergent/5/x/l/-original-imahhe7cxfghezhu.jpeg?q=90', price: 180 },
+      { id: 'P014', name: 'Fresh Apples (1kg)', image: 'https://rukminim1.flixcart.com/image/1536/1536/xif0q/fruit/n/o/e/-original-imah2wxjhjvfmhuf.jpeg?q=90', price: 150 },
+      { id: 'P015', name: 'Full Cream Milk 1L', image: 'https://rukminim1.flixcart.com/image/1536/1536/xif0q/milk/v/y/k/500-gold-pouch-plain-amul-original-imah2hrgfkuanznh.jpeg?q=90', price: 60 },
       { id: 'P016', name: 'Brown Eggs (6pc)', image: 'https://images.pexels.com/photos/162712/egg-white-food-protein-162712.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop', price: 75 },
+      { id: 'P017', name: 'Peanut Butter 500g', image: 'https://rukminim1.flixcart.com/image/1536/1536/xif0q/jam-spread/d/u/3/350-dark-chocolate-peanut-butter-crunchy-jar-1-nut-butter-original-imahz4ta5faq5ggg.jpeg?q=90', price: 250 },
     ];
     function initDemoProducts() {
       const shelf = document.getElementById('demo-shelf');
