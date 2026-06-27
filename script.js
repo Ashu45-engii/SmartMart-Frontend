@@ -599,6 +599,7 @@
         getTotal().toString()
     );
     return;
+
 }
 
   await payNow(getTotal());
