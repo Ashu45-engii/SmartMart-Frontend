@@ -589,31 +589,43 @@
       if (selectedPayMethod === 'upi') {
   confirmBtn.disabled = true;
   cancelBtn.disabled = true;
- 
+  confirmBtn.innerHTML =
+  '⏳ Opening Payment...';
 
   try {
-    console.log("Payment Total:", getTotal());
-    console.log("getTotal() before payment:", getTotal());
-    if (window.Android) {
-    window.Android.startPayment(
-        getTotal().toString()
-    );
-    return;
+  console.log("Payment Total:", getTotal());
+  if (window.Android) {
+  alert("Android detected");
 }
+  console.log("getTotal() before payment:", getTotal());
 
-    confirmBtn.style.background = 'var(--green)';
-    confirmBtn.innerHTML =
-      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Payment Successful';
+  if (window.Android) {
+    confirmBtn.innerHTML = '⏳ Opening Payment...';
 
-    await new Promise(r => setTimeout(r, 800));
+    setTimeout(() => {
+      window.Android.startPayment(
+        getTotal().toString()
+      );
+    }, 300);
 
-  } catch (err) {
-    confirmBtn.disabled = false;
-    cancelBtn.disabled = false;
-    confirmBtn.textContent = originalText;
-    alert('Payment cancelled.');
     return;
   }
+
+  await payNow(getTotal());
+
+  confirmBtn.style.background = 'var(--green)';
+  confirmBtn.innerHTML =
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Payment Successful';
+
+  await new Promise(r => setTimeout(r, 800));
+
+} catch (err) {
+  confirmBtn.disabled = false;
+  cancelBtn.disabled = false;
+  confirmBtn.textContent = originalText;
+  alert('Payment cancelled.');
+  return;
+}
 }
       confirmBtn.disabled = false;
       cancelBtn.disabled = false;
