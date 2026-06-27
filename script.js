@@ -695,7 +695,10 @@
       document.getElementById('gst-cgst-total').textContent = `₹${gst6.toFixed(2)}`;
       document.getElementById('gst-sgst-total').textContent = `₹${gst6.toFixed(2)}`;
       document.getElementById('gst-grand').textContent = `₹${total.toFixed(2)}`;
-      document.getElementById('receipt-pay-method').textContent = method === 'upi' ? 'UPI Payment' : 'Cash Payment';
+      document.getElementById('receipt-pay-method').textContent =
+  method === 'upi'
+    ? 'Online Payment (Razorpay)'
+    : 'Cash Payment';
       document.getElementById('receipt-pay-amount').textContent = `₹${total.toFixed(2)} /-`;
       const qrDiv = document.getElementById('exit-qr');
       qrDiv.innerHTML = '';
