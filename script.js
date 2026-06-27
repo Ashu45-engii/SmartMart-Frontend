@@ -539,6 +539,7 @@
       toast(`Added: ${product.name}`);
     }
     let selectedPayMethod = 'upi';
+    let lastPaymentId = '';
     function showCheckoutModal() {
   if (cart.length === 0) {
     toast('Cart is empty!');
@@ -704,9 +705,11 @@
     ? '✓ Payment Successful'
     : 'Payment Pending';
 
-document.getElementById('receipt-transaction-id').textContent =
+document.getElementById(
+  'receipt-transaction-id'
+).textContent =
   method === 'upi'
-    ? 'Gateway: Razorpay Secure Checkout'
+    ? `Transaction ID: ${lastPaymentId}`
     : '';
       document.getElementById('receipt-pay-amount').textContent = `₹${total.toFixed(2)} /-`;
       const qrDiv = document.getElementById('exit-qr');
@@ -1040,11 +1043,14 @@ console.log("3. Order:", order);
       name: 'SmartMart',
       description: 'Order Payment',
 
-      handler: function (response) {
-        console.log("4. Payment success");
-        resolve(response);
-      },
+     handler: function (response) {
+  console.log("4. Payment success");
 
+  lastPaymentId =
+      response.razorpay_payment_id;
+
+  resolve(response);
+},
       modal: {
         ondismiss: function () {
           console.log("5. Razorpay closed");
