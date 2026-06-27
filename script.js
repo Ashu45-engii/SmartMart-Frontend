@@ -599,16 +599,12 @@
 }
   console.log("getTotal() before payment:", getTotal());
 
-  if (window.Android) {
-    confirmBtn.innerHTML = '⏳ Opening Payment...';
-
-    setTimeout(() => {
-      window.Android.startPayment(
+ if (window.Android) {
+    window.Android.startPayment(
         getTotal().toString()
-      );
-    }, 300);
-
+    );
     return;
+
   }
 
   await payNow(getTotal());
