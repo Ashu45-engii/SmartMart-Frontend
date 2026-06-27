@@ -589,11 +589,18 @@
       if (selectedPayMethod === 'upi') {
   confirmBtn.disabled = true;
   cancelBtn.disabled = true;
+  confirmBtn.innerHTML =
+  '⏳ Opening Payment...';
 
   try {
     console.log("Payment Total:", getTotal());
     console.log("getTotal() before payment:", getTotal());
-    await payNow(getTotal());
+    if (window.Android) {
+    window.Android.startPayment(
+        getTotal().toString()
+    );
+    return;
+}
 
     confirmBtn.style.background = 'var(--green)';
     confirmBtn.innerHTML =
