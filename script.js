@@ -699,6 +699,15 @@
   method === 'upi'
     ? 'Online Payment (Razorpay)'
     : 'Cash Payment';
+    document.getElementById('receipt-payment-status').textContent =
+  method === 'upi'
+    ? '✓ Payment Successful'
+    : 'Payment Pending';
+
+document.getElementById('receipt-transaction-id').textContent =
+  method === 'upi'
+    ? 'Gateway: Razorpay Secure Checkout'
+    : '';
       document.getElementById('receipt-pay-amount').textContent = `₹${total.toFixed(2)} /-`;
       const qrDiv = document.getElementById('exit-qr');
       qrDiv.innerHTML = '';
