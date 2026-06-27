@@ -1,4 +1,4 @@
-    const API_URL = "https://smartmart-backend-keha.onrender.com";
+    const API_URL = 'https://smartmart-backend-keha.onrender.com';
     const VALID_STAFF_IDS = ['STAFF-001', 'STAFF-002', 'STAFF-003', 'MGR-001'];
     const USERS_KEY = 'smartmart_users';
     const SESSION_KEY = 'smartmart_session';
@@ -57,48 +57,69 @@
       if (el) { el.textContent = msg; el.style.display = 'block'; }
     }
     async function handleLogin() {
-      clearAuthErrors();
-      const email = document.getElementById('login-email').value.trim();
-      const pass = document.getElementById('login-password').value;
-      if (!email || !pass) { showError('login-error', 'Please fill in all fields.'); return; }
-      if (currentRole === 'staff') {
-        const staffId = document.getElementById('login-staff-id').value.trim().toUpperCase();
-        if (!staffId) { showError('staff-login-error', 'Staff ID is required.'); return; }
-        if (!VALID_STAFF_IDS.includes(staffId)) { showError('staff-login-error', 'Invalid Staff ID. Contact your manager.'); return; }
-      }
-      const loginBtn = document.getElementById('btn-login');
-      if (loginBtn) { loginBtn.disabled = true; loginBtn.textContent = 'Signing in…'; }
-      try {
-        const res = await fetch(`${API_URL}/api/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password: pass })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          showError('login-error', data.error || 'Login failed.');
-          return;
-        }
-        if (currentRole === 'staff' && data.user.role !== 'staff') {
-          showError('login-error', 'This account is not registered as staff.');
-          return;
-        }
-        if (currentRole === 'customer' && data.user.role === 'staff') {
-          showError('login-error', 'Use Staff mode to login as staff.');
-          return;
-        }
-        localStorage.setItem('smartmart_token', data.token);
-        currentUser = { name: data.user.name, email: email.toLowerCase(), role: data.user.role };
-        saveSession({ user: currentUser });
-        if (currentUser.role === 'staff') goToStaff();
-        else goToCustomer();
-      } catch (err) {
-        showError('login-error', 'Cannot reach server. Make sure the backend is running.');
-      } finally {
-        if (loginBtn) { loginBtn.disabled = false; loginBtn.textContent = 'Sign In'; }
-      }
+  clearAuthErrors();
+
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-password').value;
+
+  if (!email || !pass) {
+    showError('login-error', 'Please fill in all fields.');
+    return;
+  }
+
+  const loginBtn = document.getElementById('btn-login');
+
+  if (loginBtn) {
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'Signing in…';
+  }
+
+  try {
+    const res = await fetch(`${API_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        email,
+        password: pass
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      showError('login-error', data.error || 'Login failed.');
+      return;
     }
+
+    localStorage.setItem('smartmart_token', data.token);
+
+    currentUser = {
+      name: data.user.name,
+      email: email.toLowerCase(),
+      role: data.user.role
+    };
+
+    saveSession({ user: currentUser });
+
+    if (currentUser.role === 'staff') {
+      goToStaff();
+    } else {
+      goToCustomer();
+    }
+
+  } catch (err) {
+    showError('login-error', 'Cannot reach server. Make sure the backend is running.');
+  } finally {
+    if (loginBtn) {
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Sign In';
+    }
+  }
+}
     async function handleSignup() {
+      
       clearAuthErrors();
       const name = document.getElementById('signup-name').value.trim();
       const email = document.getElementById('signup-email').value.trim();
@@ -113,6 +134,7 @@
       const signupBtn = document.getElementById('btn-signup');
       if (signupBtn) { signupBtn.disabled = true; signupBtn.textContent = 'Creating account…'; }
       try {
+      
         const res = await fetch(`${API_URL}/api/auth/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -325,6 +347,8 @@
       return cart.reduce((s, i) => s + i.price * i.qty, 0);
     }
     function renderCart() {
+      console.log("Cart in renderCart:", cart);
+  console.log("Total in renderCart:", getTotal());
       const container = document.getElementById('cart-items');
       const empty = document.getElementById('cart-empty');
       const footer = document.getElementById('cart-checkout-bar');
@@ -507,6 +531,7 @@
       closeProductOverview();
     }
     function addToCart(product) {
+      console.log("Product being added:", product);
       const existing = cart.find(i => i.id === product.id);
       if (existing) { existing.qty++; }
       else { cart.push({ ...product, qty: 1 }); }
@@ -515,12 +540,21 @@
     }
     let selectedPayMethod = 'upi';
     function showCheckoutModal() {
-      if (cart.length === 0) { toast('Cart is empty!'); return; }
-      document.getElementById('modal-total-amount').textContent = '₹' + getTotal().toFixed(2);
-      selectPayMethod('upi');
-      generateModalQR();
-      document.getElementById('checkout-modal').classList.add('visible');
-    }
+  if (cart.length === 0) {
+    toast('Cart is empty!');
+    return;
+  }
+
+  console.log("Cart Data:", cart);
+  console.log("Total:", getTotal());
+
+  document.getElementById('modal-total-amount').textContent =
+    '₹' + getTotal().toFixed(2);
+
+  selectPayMethod('upi');
+  generateModalQR();
+  document.getElementById('checkout-modal').classList.add('visible');
+}
     function closeCheckoutModal() {
       document.getElementById('checkout-modal').classList.remove('visible');
     }
@@ -553,14 +587,28 @@
       const cancelBtn = document.getElementById('btn-cancel-payment');
       const originalText = confirmBtn.textContent;
       if (selectedPayMethod === 'upi') {
-        confirmBtn.disabled = true;
-        cancelBtn.disabled = true;
-        confirmBtn.innerHTML = '<div class="loader" style="width:16px;height:16px;border-width:2px;border-top-color:#fff;"></div> Processing...';
-        await new Promise(r => setTimeout(r, 2000));
-        confirmBtn.style.background = 'var(--green)';
-        confirmBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Payment Successful';
-        await new Promise(r => setTimeout(r, 800));
-      }
+  confirmBtn.disabled = true;
+  cancelBtn.disabled = true;
+
+  try {
+    console.log("Payment Total:", getTotal());
+    console.log("getTotal() before payment:", getTotal());
+    await payNow(getTotal());
+
+    confirmBtn.style.background = 'var(--green)';
+    confirmBtn.innerHTML =
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Payment Successful';
+
+    await new Promise(r => setTimeout(r, 800));
+
+  } catch (err) {
+    confirmBtn.disabled = false;
+    cancelBtn.disabled = false;
+    confirmBtn.textContent = originalText;
+    alert('Payment cancelled.');
+    return;
+  }
+}
       confirmBtn.disabled = false;
       cancelBtn.disabled = false;
       confirmBtn.textContent = originalText;
@@ -937,5 +985,58 @@
         }
       }, 500);
     }
+   async function payNow(total) {
+  console.log("payNow received:", total);
+  console.log("Payment Total:", getTotal());
+  console.log("1. payNow called");
+  console.log("Sending amount to backend:", total);
+console.log("payNow received:", total);
+
+
+  const res = await fetch(`${API_URL}/api/create-order`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      amount: total
+    })
+  });
+
+  console.log("2. Response received");
+
+  const order = await res.json();
+
+
+console.log("3. Order:", order);
+
+  return new Promise((resolve, reject) => {
+    const options = {
+      key: 'rzp_test_T6eHGI3mCLMXU8',
+      amount: order.amount,
+      currency: order.currency,
+      order_id: order.id,
+      name: 'SmartMart',
+      description: 'Order Payment',
+
+      handler: function (response) {
+        console.log("4. Payment success");
+        resolve(response);
+      },
+
+      modal: {
+        ondismiss: function () {
+          console.log("5. Razorpay closed");
+          reject(new Error('Payment cancelled'));
+        }
+      }
+    };
+
+    console.log("6. Opening Razorpay");
+
+    const rzp = new Razorpay(options);
+    rzp.open();
+  });
+}
     window.addEventListener('DOMContentLoaded', () => runSplash());
   
