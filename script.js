@@ -594,13 +594,14 @@
 
   try {
   console.log("Payment Total:", getTotal());
-  if (window.Android) {
-    window.Android.startPayment(
-        getTotal().toString()
-    );
-    return;
+  // if (window.Android) {
+//     window.Android.startPayment(
+//         getTotal().toString()
+//     );
+//     return;
+// }
 
-}
+
 
   await payNow(getTotal());
 
