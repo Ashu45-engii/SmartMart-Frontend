@@ -589,8 +589,7 @@
       if (selectedPayMethod === 'upi') {
   confirmBtn.disabled = true;
   cancelBtn.disabled = true;
-  confirmBtn.innerHTML =
-  '⏳ Opening Payment...';
+ 
 
   try {
     console.log("Payment Total:", getTotal());
