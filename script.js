@@ -595,17 +595,11 @@
   try {
   console.log("Payment Total:", getTotal());
   if (window.Android) {
-  alert("Android detected");
-}
-  console.log("getTotal() before payment:", getTotal());
-
- if (window.Android) {
     window.Android.startPayment(
         getTotal().toString()
     );
     return;
-
-  }
+}
 
   await payNow(getTotal());
 
