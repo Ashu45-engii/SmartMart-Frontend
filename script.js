@@ -185,8 +185,10 @@ if (!user.emailVerified && !isGoogleUser) {
       });
 
     await user.sendEmailVerification();
-    await userCredential.user.sendEmailVerification();
-alert("Verification email sent. Please check your inbox/spam.");
+    toast(
+  'Verification email sent! Please check your inbox and spam folder.'
+);
+    
 
     await auth.signOut();
 
@@ -194,14 +196,26 @@ alert("Verification email sent. Please check your inbox/spam.");
 
     setAuthMode('login');
 
-  } catch (err) {
-    console.error(err);
+  } 
+  catch (err) {
+  console.error(err);
 
-    showError(
-      'signup-error',
-      err.message || 'Signup failed.'
+  if (err.code === 'auth/too-many-requests') {
+    toast(
+      'Verification email may have been sent. Please check your inbox and spam folder.'
     );
-  } finally {
+
+    setAuthMode('login');
+    return;
+  }
+
+  showError(
+    'signup-error',
+    err.message || 'Signup failed.'
+  );
+  
+  } 
+  finally {
     signupBtn.disabled = false;
     signupBtn.textContent = 'Create Account';
   }

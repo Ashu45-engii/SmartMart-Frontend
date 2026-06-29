@@ -23,7 +23,8 @@ document
 
 async function signInWithGoogle() {
   try {
-    const result = await auth.signInWithPopup(provider);
+    await auth.signInWithRedirect(provider);
+
 
     const user = result.user;
 
@@ -66,3 +67,30 @@ goToCustomer();
     
   }
 }
+auth.getRedirectResult()
+  .then(async (result) => {
+    if (!result.user) return;
+
+    const user = result.user;
+
+    currentUser = {
+      uid: user.uid,
+      name: user.displayName,
+      email: user.email,
+      photo: user.photoURL,
+      role: "customer"
+    };
+
+    localStorage.setItem(
+      "currentUser",
+      JSON.stringify(currentUser)
+    );
+
+    saveSession({ user: currentUser });
+
+    goToCustomer();
+  })
+  .catch((error) => {
+    console.error(error);
+    toast("Google sign in failed");
+  });
