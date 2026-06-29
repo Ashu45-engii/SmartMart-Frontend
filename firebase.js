@@ -33,9 +33,9 @@ async function signInWithGoogle() {
       
 auth.getRedirectResult()
   .then(async (result) => {
-    if (!result.user) return;
+    const user = result.user || firebase.auth().currentUser;
 
-    const user = result.user;
+    if (!user) return;
 
     currentUser = {
       uid: user.uid,
@@ -50,8 +50,10 @@ auth.getRedirectResult()
       JSON.stringify(currentUser)
     );
 
+    console.log("Redirect user:", user);
+
     saveSession({ user: currentUser });
-    goToCustomer();
+  
 
     
   window.location.href = "smartmart://login";
