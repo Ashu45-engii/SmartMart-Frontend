@@ -103,6 +103,15 @@
             <div class="field-error" id="staff-login-error"></div>
           </div>
           <button class="btn-auth" onclick="handleLogin()" id="btn-login">Sign In</button>
+         <button class="btn-google google-login-btn">
+  <img
+    src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+    alt="Google"
+    class="google-icon"
+  />
+  <span>Continue with Google</span>
+</button>
+</button>
           <div class="auth-switch" id="demo-hint" style="margin-top:14px;font-size:12px;"></div>
         </div>
         <div id="signup-form" style="display:none;">
@@ -128,6 +137,15 @@
             <div class="field-error" id="staff-signup-error"></div>
           </div>
           <button class="btn-auth" onclick="handleSignup()" id="btn-signup">Create Account</button>
+          <button class="btn-google google-login-btn">
+  <img
+    src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+    alt="Google"
+    class="google-icon"
+  />
+  <span>Continue with Google</span>
+</button>
+</button>
         </div>
         <div class="auth-switch">
           <span id="auth-switch-text">Don't have an account?</span>
@@ -701,7 +719,16 @@ No signature required. Valid for exit verification.
     </div>
   </div>
   <div id="toaster"></div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+   <script src="firebase.js"></script>
   <script src="script.js"></script>
+
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+ 
+
+
 </body>
 </html>

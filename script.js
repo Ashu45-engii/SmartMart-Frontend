@@ -59,114 +59,153 @@
     async function handleLogin() {
   clearAuthErrors();
 
-  const email = document.getElementById('login-email').value.trim();
-  const pass = document.getElementById('login-password').value;
+  const email =
+    document.getElementById('login-email').value.trim();
+
+  const pass =
+    document.getElementById('login-password').value;
 
   if (!email || !pass) {
-    showError('login-error', 'Please fill in all fields.');
+    showError(
+      'login-error',
+      'Please fill in all fields.'
+    );
     return;
   }
 
-  const loginBtn = document.getElementById('btn-login');
+  const loginBtn =
+    document.getElementById('btn-login');
 
-  if (loginBtn) {
-    loginBtn.disabled = true;
-    loginBtn.textContent = 'Signing in…';
-  }
+  loginBtn.disabled = true;
+  loginBtn.textContent = 'Signing in…';
 
   try {
-    const res = await fetch(`${API_URL}/api/auth/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
+    const userCredential =
+      await auth.signInWithEmailAndPassword(
         email,
-        password: pass
-      })
-    });
+        pass
+      );
 
-    const data = await res.json();
+    const user = userCredential.user;
 
-    if (!res.ok) {
-      showError('login-error', data.error || 'Login failed.');
-      return;
-    }
+    console.log(user.providerData);
+console.log(user.emailVerified);
 
-    localStorage.setItem('smartmart_token', data.token);
+    await user.reload();
+
+
+await user.reload();
+
+const isGoogleUser =
+  user.providerData.some(
+    p => p.providerId === 'google.com'
+  );
+
+if (!user.emailVerified && !isGoogleUser) {
+  showError(
+    'login-error',
+    'Please verify your email first.'
+  );
+  await auth.signOut();
+  return;
+}
+
+    
 
     currentUser = {
-      name: data.user.name,
-      email: email.toLowerCase(),
-      role: data.user.role
+      uid: user.uid,
+      name: user.displayName,
+      email: user.email,
+      role: 'customer'
     };
 
-    saveSession({ user: currentUser });
+    localStorage.setItem(
+      'currentUser',
+      JSON.stringify(currentUser)
+    );
 
-    if (currentUser.role === 'staff') {
-      goToStaff();
-    } else {
-      goToCustomer();
-    }
+    saveSession({
+      user: currentUser
+    });
+
+    goToCustomer();
 
   } catch (err) {
-    showError('login-error', 'Cannot reach server. Make sure the backend is running.');
+    console.error(err);
+
+    showError(
+      'login-error',
+      err.message || 'Login failed.'
+    );
   } finally {
-    if (loginBtn) {
-      loginBtn.disabled = false;
-      loginBtn.textContent = 'Sign In';
-    }
+    loginBtn.disabled = false;
+    loginBtn.textContent = 'Sign In';
   }
 }
     async function handleSignup() {
-      
-      clearAuthErrors();
-      const name = document.getElementById('signup-name').value.trim();
-      const email = document.getElementById('signup-email').value.trim();
-      const pass = document.getElementById('signup-password').value;
-      if (!name || !email || !pass) { showError('signup-error', 'Please fill in all fields.'); return; }
-      if (pass.length < 6) { showError('signup-error', 'Password must be at least 6 characters.'); return; }
-      if (currentRole === 'staff') {
-        const staffId = document.getElementById('signup-staff-id').value.trim().toUpperCase();
-        if (!staffId) { showError('staff-signup-error', 'Staff ID is required to register as staff.'); return; }
-        if (!VALID_STAFF_IDS.includes(staffId)) { showError('staff-signup-error', 'Invalid Staff ID. Unauthorized registration blocked.'); return; }
-      }
-      const signupBtn = document.getElementById('btn-signup');
-      if (signupBtn) { signupBtn.disabled = true; signupBtn.textContent = 'Creating account…'; }
-      try {
-      
-        const res = await fetch(`${API_URL}/api/auth/register`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, password: pass, role: currentRole })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          showError('signup-error', data.error || 'Registration failed.');
-          return;
-        }
-        const loginRes = await fetch(`${API_URL}/api/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password: pass })
-        });
-        const loginData = await loginRes.json();
-        if (loginRes.ok) {
-          localStorage.setItem('smartmart_token', loginData.token);
-          currentUser = { name: loginData.user.name, email: email.toLowerCase(), role: loginData.user.role };
-          saveSession({ user: currentUser });
-          if (currentUser.role === 'staff') goToStaff();
-          else goToCustomer();
-        } else {
-          toast('Account created! Please sign in.');
-          setAuthMode('login');
-        }
-      } catch (err) {
-        showError('signup-error', 'Cannot reach server. Make sure the backend is running.');
-      } finally {
-        if (signupBtn) { signupBtn.disabled = false; signupBtn.textContent = 'Create Account'; }
-      }
-    }
+  clearAuthErrors();
+
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const pass = document.getElementById('signup-password').value;
+
+  if (!name || !email || !pass) {
+    showError('signup-error', 'Please fill in all fields.');
+    return;
+  }
+
+  if (pass.length < 6) {
+    showError('signup-error', 'Password must be at least 6 characters.');
+    return;
+  }
+
+  const signupBtn = document.getElementById('btn-signup');
+  signupBtn.disabled = true;
+  signupBtn.textContent = 'Creating account…';
+
+  try {
+    const userCredential =
+      await auth.createUserWithEmailAndPassword(email, pass);
+
+    const user = userCredential.user;
+
+    await user.updateProfile({
+      displayName: name
+    });
+
+    await db.collection('users')
+      .doc(user.uid)
+      .set({
+        uid: user.uid,
+        name,
+        email,
+        role: currentRole,
+        provider: 'password',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+    await user.sendEmailVerification();
+    await userCredential.user.sendEmailVerification();
+alert("Verification email sent. Please check your inbox/spam.");
+
+    await auth.signOut();
+
+    toast('Verification email sent. Please verify your email.');
+
+    setAuthMode('login');
+
+  } catch (err) {
+    console.error(err);
+
+    showError(
+      'signup-error',
+      err.message || 'Signup failed.'
+    );
+  } finally {
+    signupBtn.disabled = false;
+    signupBtn.textContent = 'Create Account';
+  }
+}
     function logout() {
       stopScan();
       clearSession();
@@ -1066,4 +1105,91 @@ console.log("3. Order:", order);
   });
 }
     window.addEventListener('DOMContentLoaded', () => runSplash());
-  
+    document.querySelectorAll('.google-login-btn')
+.forEach(btn => {
+  btn.addEventListener('click', signInWithGoogle);
+});
+
+async function signInWithGoogle() {
+  try {
+    const result = await auth.signInWithPopup(provider);
+    const user = result.user;
+
+    // Firestore me user save
+    await db.collection('users')
+      .doc(user.uid)
+      .set({
+        uid: user.uid,
+        name: user.displayName,
+        email: user.email,
+        role: 'customer',
+        provider: 'google',
+        createdAt:
+          firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+
+    // Password link karne ka option
+    const methods =
+      await auth.fetchSignInMethodsForEmail(user.email);
+
+    if (!methods.includes('password')) {
+      const password = prompt(
+        'Set a password for Email Login (minimum 6 characters). Leave blank to skip.'
+      );
+
+      if (password && password.length >= 6) {
+        try {
+          const credential =
+            firebase.auth.EmailAuthProvider.credential(
+              user.email,
+              password
+            );
+
+          await user.linkWithCredential(credential);
+
+          alert(
+            'Password added successfully! You can now login using Email + Password too.'
+          );
+        } catch (err) {
+          console.log(err);
+
+          if (
+            err.code !== 'auth/provider-already-linked' &&
+            err.code !== 'auth/credential-already-in-use'
+          ) {
+            alert(err.message);
+          }
+        }
+      }
+    }
+
+    currentUser = {
+      uid: user.uid,
+      name: user.displayName,
+      email: user.email,
+      photo: user.photoURL,
+      role: 'customer'
+    };
+
+    localStorage.setItem(
+      'currentUser',
+      JSON.stringify(currentUser)
+    );
+
+    saveSession({ user: currentUser });
+
+    console.log('Google Login Success');
+
+    goToCustomer();
+
+  } catch (error) {
+    console.error(error);
+
+    if (
+      error.code !== 'auth/cancelled-popup-request' &&
+      error.code !== 'auth/popup-closed-by-user'
+    ) {
+      toast('Google sign in failed');
+    }
+  }
+}
