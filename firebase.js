@@ -51,9 +51,13 @@ auth.getRedirectResult()
     );
 
     saveSession({ user: currentUser });
-
     goToCustomer();
-  })
+
+    
+  window.location.href = "smartmart://login";
+}
+
+  )
   .catch((error) => {
   console.error("REDIRECT ERROR:", error);
   alert(error.code + "\n" + error.message);
