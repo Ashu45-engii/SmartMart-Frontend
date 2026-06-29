@@ -53,6 +53,10 @@ auth.getRedirectResult()
     console.log("Redirect user:", user);
 
     saveSession({ user: currentUser });
+
+    console.log("INSIDE REDIRECT");
+console.log("User:", user);
+alert("LOGIN SUCCESS");
   
 
     
