@@ -24,49 +24,13 @@ document
 async function signInWithGoogle() {
   try {
     await auth.signInWithRedirect(provider);
-
-
-    const user = result.user;
-
-    localStorage.setItem(
-      "currentUser",
-      JSON.stringify({
-        uid: user.uid,
-        name: user.displayName,
-        email: user.email,
-        photo: user.photoURL
-      })
-    );
-
-  console.log("Google User:", user);
-    currentUser = {
-  uid: user.uid,
-  name: user.displayName,
-  email: user.email,
-  photo: user.photoURL,
-  role: "customer"
-};
-
-saveSession({ user: currentUser });
-
-goToCustomer();
-
-localStorage.setItem(
-  "currentUser",
-  JSON.stringify(currentUser)
-);
-
-
-
-showScreen("customer-screen");
-goToCustomer();
-    // showScreen("customer-screen");
-
-  } catch (error) {
-    console.error(error);
-    
-  }
+  } 
+  catch (error) {
+  console.error("GOOGLE ERROR:", error);
+  alert(error.code + "\n" + error.message);
 }
+}
+      
 auth.getRedirectResult()
   .then(async (result) => {
     if (!result.user) return;
@@ -91,6 +55,6 @@ auth.getRedirectResult()
     goToCustomer();
   })
   .catch((error) => {
-    console.error(error);
-    toast("Google sign in failed");
-  });
+  console.error("REDIRECT ERROR:", error);
+  alert(error.code + "\n" + error.message);
+});

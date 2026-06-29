@@ -1164,8 +1164,12 @@ async function signInWithGoogle() {
           alert(
             'Password added successfully! You can now login using Email + Password too.'
           );
-        } catch (err) {
-          console.log(err);
+        } 
+       catch (error) {
+  console.error("GOOGLE ERROR:", error);
+  alert(error.code + "\n" + error.message);
+
+        
 
           if (
             err.code !== 'auth/provider-already-linked' &&
