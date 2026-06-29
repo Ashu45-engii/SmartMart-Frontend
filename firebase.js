@@ -13,6 +13,32 @@ firebase.initializeApp(firebaseConfig);
 window.auth = firebase.auth();
 window.provider = new firebase.auth.GoogleAuthProvider();
 
+
+auth.onAuthStateChanged((user) => {
+  if (!user) return;
+
+  currentUser = {
+    uid: user.uid,
+    name: user.displayName,
+    email: user.email,
+    photo: user.photoURL,
+    role: "customer"
+  };
+
+  localStorage.setItem(
+    "currentUser",
+    JSON.stringify(currentUser)
+  );
+
+  saveSession({ user: currentUser });
+
+  goToCustomer();
+
+  setTimeout(() => {
+    window.location.href = "smartmart://login";
+  }, 500);
+});
+
 window.db = firebase.firestore();
 
 document
@@ -31,39 +57,39 @@ async function signInWithGoogle() {
 }
 }
       
-auth.getRedirectResult()
-  .then(async (result) => {
-    const user = result.user || firebase.auth().currentUser;
+//auth.getRedirectResult()
+  //.then(async (result) => {
+    //const user = result.user || firebase.auth().currentUser;
+//
+  //  if (!user) return;
 
-    if (!user) return;
+    //currentUser = {
+      //uid: user.uid,
+      //name: user.displayName,
+      //email: user.email,
+      //photo: user.photoURL,
+      //role: "customer"
+    //};
 
-    currentUser = {
-      uid: user.uid,
-      name: user.displayName,
-      email: user.email,
-      photo: user.photoURL,
-      role: "customer"
-    };
+    //localStorage.setItem(
+      //"currentUser",
+      //JSON.stringify(currentUser)
+    //);
 
-    localStorage.setItem(
-      "currentUser",
-      JSON.stringify(currentUser)
-    );
+    //console.log("Redirect user:", user);
 
-    console.log("Redirect user:", user);
+    //saveSession({ user: currentUser });
 
-    saveSession({ user: currentUser });
-
-    console.log("INSIDE REDIRECT");
-console.log("User:", user);
-alert("LOGIN SUCCESS");
+    //console.log("INSIDE REDIRECT");
+//console.log("User:", user);
+//alert("LOGIN SUCCESS");
   
 
     
-  window.location.href = "smartmart://login";
-}
+  //window.location.href = "smartmart://login";
+//}
 
-  )
+  //)
   .catch((error) => {
   console.error("REDIRECT ERROR:", error);
   alert(error.code + "\n" + error.message);
